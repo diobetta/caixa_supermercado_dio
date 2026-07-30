@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pagamento em Dinheiro</title>
+
+    <!-- Bootstrap via CDN -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+
+    <!-- CSS próprio -->
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+
+<body>
+    <main class="container d-flex justify-content-center align-items-center min-vh-100">
+        <section class="card shadow p-4 text-center card-sistema">
+            <h1 class="mb-3">Pagamento em Dinheiro</h1>
+
+            <p class="mb-4">
+                Informe o valor entregue pelo cliente.
+            </p>
+
+            <div class="opcoes mb-4">
+                <p class="mb-0">
+                    Total a pagar:
+                    <strong>R$ {{ "%.2f"|format(total_final)|replace(".", ",") }}</strong>
+                </p>
+            </div>
+
+            {% if erro %}
+                <div class="alert alert-danger">
+                    {{ erro }}
+                </div>
+            {% endif %}
+
+            <form method="POST" action="/dinheiro">
+                <div class="mb-3">
+                    <label for="valor_recebido" class="form-label">Valor recebido</label>
+                    <input 
+                        type="number" 
+                        class="form-control text-center" 
+                        id="valor_recebido" 
+                        name="valor_recebido"
+                        min="0.01"
+                        step="0.01"
+                        required
+                        autofocus
+                    >
+                </div>
+
+                <button type="submit" class="btn btn-primary w-100">
+                    Confirmar pagamento
+                </button>
+            </form>
+        </section>
+    </main>
+</body>
+
+</html>

@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Catálogo de Produtos</title>
+
+    <!-- Bootstrap via CDN -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+
+    <!-- CSS próprio -->
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+
+<body>
+    <main class="container d-flex justify-content-center align-items-center min-vh-100">
+        <section class="card shadow p-4 text-center card-sistema">
+            <h1 class="mb-3">Catálogo de Produtos</h1>
+
+            <p class="mb-4">
+                Digite o código do produto e a quantidade desejada.
+            </p>
+
+            <div class="opcoes mb-4">
+                {% for produto in catalogo %}
+                    <p>
+                        <span class="numero-opcao">[{{ produto.codigo }}]</span>
+                        {{ produto.nome }} — R$ {{ "%.2f"|format(produto.preco)|replace(".", ",") }}
+                    </p>
+                {% endfor %}
+            </div>
+
+            {% if mensagem %}
+                <div class="alert alert-success">
+                    {{ mensagem }}
+                </div>
+            {% endif %}
+
+            {% if erro %}
+                <div class="alert alert-danger">
+                    {{ erro }}
+                </div>
+            {% endif %}
+
+            <form method="POST" action="/catalogo">
+                <input type="hidden" name="acao" value="adicionar_produto">
+
+                <div class="mb-3">
+                    <label for="produto" class="form-label">Código do produto</label>
+                    <input 
+                        type="number" 
+                        class="form-control text-center" 
+                        id="produto" 
+                        name="produto"
+                        min="1"
+                        max="6"
+                        required
+                        autofocus
+                    >
+                </div>
+
+                <div class="mb-3">
+                    <label for="quantidade" class="form-label">Quantidade</label>
+                    <input 
+                        type="number" 
+                        class="form-control text-center" 
+                        id="quantidade" 
+                        name="quantidade"
+                        min="1"
+                        max="10"
+                        required
+                    >
+                </div>
+
+                <button type="submit" class="btn btn-primary w-100 mb-4">
+                    Adicionar produto
+                </button>
+            </form>
+
+            {% if carrinho %}
+                <div class="opcoes mb-4">
+                    <h2 class="h5 mb-3">Carrinho atual</h2>
+
+                    {% for item in carrinho %}
+                        <p>
+                            {{ item.nome }} —
+                            R$ {{ "%.2f"|format(item.preco)|replace(".", ",") }} —
+                            Quantidade: {{ item.quantidade }}
+                        </p>
+                    {% endfor %}
+                </div>
+
+                <p class="mb-3">
+                    O que deseja fazer agora?
+                </p>
+
+                <div class="opcoes mb-4">
+                    <p><span class="numero-opcao">[1]</span> Adicionar mais produtos</p>
+                    <p class="mb-0"><span class="numero-opcao">[2]</span> Finalizar compra</p>
+                </div>
+
+                <form method="POST" action="/catalogo">
+                    <input type="hidden" name="acao" value="decidir_fluxo">
+
+                    <div class="mb-3">
+                        <label for="opcao" class="form-label">Digite a opção desejada</label>
+                        <input 
+                            type="number" 
+                            class="form-control text-center" 
+                            id="opcao" 
+                            name="opcao"
+                            min="1"
+                            max="2"
+                            required
+                        >
+                    </div>
+
+                    <button type="submit" class="btn btn-primary w-100">
+                        Confirmar
+                    </button>
+                </form>
+            {% endif %}
+        </section>
+    </main>
+</body>
+
+</html>
