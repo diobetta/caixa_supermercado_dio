@@ -1,128 +1,164 @@
 <!DOCTYPE html>
 <html lang="pt-br">
-
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Catálogo de Produtos</title>
-
     <!-- Bootstrap via CDN -->
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
-
-    <!-- CSS próprio -->
     <link rel="stylesheet" href="/static/style.css">
 </head>
 
 <body>
-    <main class="container d-flex justify-content-center align-items-center min-vh-100">
-        <section class="card shadow p-4 text-center card-sistema">
-            <h1 class="mb-3">Catálogo de Produtos</h1>
-
-            <p class="mb-4">
-                Digite o código do produto e a quantidade desejada.
-            </p>
-
-            <div class="opcoes mb-4">
-                {% for produto in catalogo %}
-                    <p>
-                        <span class="numero-opcao">[{{ produto.codigo }}]</span>
-                        {{ produto.nome }} — R$ {{ "%.2f"|format(produto.preco)|replace(".", ",") }}
-                    </p>
-                {% endfor %}
+    <main class="container-fluid sistema-container">
+        <header class="topo-sistema mb-4"> <!-- Cabeçalho do sistema -->
+            <div>
+                <h1>Caixa do Supermercado da DIO</h1>
+                <p>Sistema de registro de produtos e pagamento simulado</p>
             </div>
-
-            {% if mensagem %}
-                <div class="alert alert-success">
-                    {{ mensagem }}
-                </div>
-            {% endif %}
-
-            {% if erro %}
-                <div class="alert alert-danger">
-                    {{ erro }}
-                </div>
-            {% endif %}
-
-            <form method="POST" action="/catalogo">
-                <input type="hidden" name="acao" value="adicionar_produto">
-
-                <div class="mb-3">
-                    <label for="produto" class="form-label">Código do produto</label>
-                    <input 
-                        type="number" 
-                        class="form-control text-center" 
-                        id="produto" 
-                        name="produto"
-                        min="1"
-                        max="6"
-                        required
-                        autofocus
-                    >
-                </div>
-
-                <div class="mb-3">
-                    <label for="quantidade" class="form-label">Quantidade</label>
-                    <input 
-                        type="number" 
-                        class="form-control text-center" 
-                        id="quantidade" 
-                        name="quantidade"
-                        min="1"
-                        max="10"
-                        required
-                    >
-                </div>
-
-                <button type="submit" class="btn btn-primary w-100 mb-4">
-                    Adicionar produto
-                </button>
-            </form>
-
-            {% if carrinho %}
-                <div class="opcoes mb-4">
-                    <h2 class="h5 mb-3">Carrinho atual</h2>
-
-                    {% for item in carrinho %}
-                        <p>
-                            {{ item.nome }} —
-                            R$ {{ "%.2f"|format(item.preco)|replace(".", ",") }} —
-                            Quantidade: {{ item.quantidade }}
-                        </p>
-                    {% endfor %}
-                </div>
-
-                <p class="mb-3">
-                    O que deseja fazer agora?
-                </p>
-
-                <div class="opcoes mb-4">
-                    <p><span class="numero-opcao">[1]</span> Adicionar mais produtos</p>
-                    <p class="mb-0"><span class="numero-opcao">[2]</span> Finalizar compra</p>
-                </div>
-
-                <form method="POST" action="/catalogo">
-                    <input type="hidden" name="acao" value="decidir_fluxo">
-
-                    <div class="mb-3">
-                        <label for="opcao" class="form-label">Digite a opção desejada</label>
-                        <input 
-                            type="number" 
-                            class="form-control text-center" 
-                            id="opcao" 
-                            name="opcao"
-                            min="1"
-                            max="2"
-                            required
-                        >
+        </header>
+        <section class="row g-4">
+            <div class="col-lg-8"> <!-- Área principal: catálogo e registro -->
+                <section class="bloco-sistema mb-4"> <!-- Catálogo -->
+                    <div class="titulo-bloco">
+                        <h2>Catálogo de Produtos</h2>
+                        <p>Use o código do produto para registrar a compra.</p>
                     </div>
-
-                    <button type="submit" class="btn btn-primary w-100">
-                        Confirmar
-                    </button>
-                </form>
-            {% endif %}
+                    <!-- 
+                        Loop do Flask/Jinja
+                        Não é HTML puro
+                        Ele percorre a lista de produtos enviada pelo app.py
+                    -->
+                    <div class="row g-3">
+                        {% for produto in catalogo %}
+                            <div class="col-md-4">
+                                <article class="card-produto">
+                                    <div class="codigo-produto">
+                                        [{{ produto.codigo }}]
+                                    </div>
+                                    <h3>{{ produto.nome }}</h3>
+                                    <p>R$ {{ "%.2f"|format(produto.preco)|replace(".", ",") }}</p>
+                                </article>
+                            </div>
+                        {% endfor %}
+                    </div>
+                </section>
+                <section class="bloco-sistema bloco-registro"> <!-- Registro de produto -->
+                    <div class="titulo-bloco">
+                        <h2>Registrar Produto</h2>
+                        <p>Digite o código do produto e a quantidade desejada.</p>
+                    </div>
+                    <!-- Mensagem de sucesso enviada pelo Flask -->
+                    {% if mensagem %}
+                        <div class="alert alert-success">
+                            {{ mensagem }}
+                        </div>
+                    {% endif %}
+                    <!-- Mensagem de erro enviada pelo Flask -->
+                    {% if erro %}
+                        <div class="alert alert-danger">
+                            {{ erro }}
+                        </div>
+                    {% endif %}
+                    <!-- 
+                        Formulário para adicionar produto:
+                        O input hidden informa ao Flask qual ação está sendo executada
+                        Isso não é visual, mas ajuda o app.py a diferenciar os formulários
+                    -->
+                    <form method="POST" action="/catalogo">
+                        <input type="hidden" name="acao" value="adicionar_produto">
+                        <div class="row g-3 align-items-end">
+                            <div class="col-md-4">
+                                <label for="produto" class="form-label">Código do produto</label>
+                                <input 
+                                    type="number" 
+                                    class="form-control" 
+                                    id="produto" 
+                                    name="produto"
+                                    min="1"
+                                    max="6"
+                                    required
+                                    autofocus
+                                >
+                            </div>
+                            <div class="col-md-4">
+                                <label for="quantidade" class="form-label">Quantidade</label>
+                                <input 
+                                    type="number" 
+                                    class="form-control" 
+                                    id="quantidade" 
+                                    name="quantidade"
+                                    min="1"
+                                    max="10"
+                                    required
+                                >
+                            </div>
+                            <div class="col-md-4">
+                                <button type="submit" class="btn btn-primary w-100">Adicionar produto</button>
+                            </div>
+                        </div>
+                    </form>
+                    <p class="regra-quantidade mt-3">Quantidade permitida: 1 a 10 unidades por produto.</p>
+                </section>
+            </div>
+            <div class="col-lg-4"> <!-- Lateral direita: carrinho -->
+                <aside class="painel-carrinho">
+                    <div class="cabecalho-carrinho">
+                        <h2>Carrinho atual</h2>
+                    </div>
+                    <div class="lista-carrinho">
+                        <!-- 
+                            Se existir carrinho, mostra os itens
+                            Se não existir, mostra mensagem de carrinho vazio
+                        -->
+                        {% if carrinho %}
+                            {% for item in carrinho %}
+                                <div class="item-carrinho">
+                                    <div>
+                                        <h3>{{ item.nome }}</h3>
+                                        <p>
+                                            R$ {{ "%.2f"|format(item.preco)|replace(".", ",") }}
+                                            — Quantidade: {{ item.quantidade }}
+                                        </p>
+                                    </div>
+                                    <strong>
+                                        R$ {{ "%.2f"|format(item.subtotal_item)|replace(".", ",") }}
+                                    </strong>
+                                </div>
+                            {% endfor %}
+                        {% else %}
+                            <p class="carrinho-vazio">O carrinho está vazio.</p>
+                        {% endif %}
+                    </div>
+                    <!-- Este bloco só aparece quando existe pelo menos um item no carrinho -->
+                    {% if carrinho %}
+                        <div class="acoes-carrinho">
+                            <p class="texto-acao">O que deseja fazer agora?</p>
+                            <div class="opcoes-fluxo">
+                                <p><span>[1]</span> Adicionar mais produtos</p>
+                                <p><span>[2]</span> Finalizar compra</p>
+                            </div>
+                            <form method="POST" action="/catalogo"> <!-- Formulário para decidir se continua ou finaliza -->
+                                <input type="hidden" name="acao" value="decidir_fluxo">
+                                <div class="mb-3">
+                                    <label for="opcao" class="form-label">Digite a opção desejada</label>
+                                    <input 
+                                        type="number" 
+                                        class="form-control" 
+                                        id="opcao" 
+                                        name="opcao"
+                                        min="1"
+                                        max="2"
+                                        required
+                                    >
+                                </div>
+                                <button type="submit" class="btn btn-success w-100">Confirmar</button>
+                            </form>
+                        </div>
+                    {% endif %}
+                </aside>
+            </div>
         </section>
     </main>
 </body>
-
 </html>
