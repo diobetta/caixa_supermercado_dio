@@ -10,9 +10,7 @@ A proposta desta versão é transformar a lógica básica do exercício em um pe
 
 ## Preview
 
-```markdown
 ![Preview do projeto](assets/preview.png)
-```
 
 ---
 
